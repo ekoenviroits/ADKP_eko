@@ -1,4 +1,4 @@
-# Model Dispersi Kebocoran Hidrogen & Penempatan Detektor Gas di Green Hydrogen Plant
+# Model Kebocoran Hidrogen & Efektivitas Detektor Gas di H2 Plant
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ekoenviroits/ADKP_eko/blob/main/H2_leak_dispersion_detector_placement.ipynb)
 
@@ -6,57 +6,79 @@
 
 ## Ringkasan
 
-Repositori ini memodelkan **kebocoran gas hidrogen bertekanan dari tangki penyimpanan H₂ (350 bar) di Green Hydrogen Plant (GHP)**. Hasilnya dipakai untuk menjawab tiga pertanyaan:
+Repositori ini memodelkan kebocoran hidrogen di **H2 plant pendingin generator di sebuah PLTGU**. Plant terdiri dari elektroliser alkali (KOH) ±5,6 Nm³/jam, dryer, buffer tank, dan kompresor diafragma 2 tahap di dalam *Hydrogen Generation Room*, serta *charging manifold* dan tabung H₂ di *storage area* beratap di sebelahnya.
 
-1. Seberapa jauh zona mudah terbakar (≥ 4 %vol, LFL) terbentuk saat terjadi kebocoran?
-2. Bagaimana sebaran jarak tersebut bila ukuran lubang, tekanan, dan arah kebocoran tidak pasti?
-3. Di mana detektor gas sebaiknya dipasang, dan berapa persen kebocoran yang benar-benar akan terdeteksi?
+Masukan model diambil dari **data plant**, yaitu riwayat work order 2021–2026 dan data teknis vendor (tekanan operasi, ukuran peralatan, layout ruangan, setelan detektor gas). Nilai yang dipakai dirangkum secara umum. Dokumen asli bersifat internal dan **tidak** disertakan di repositori ini.
 
-Model ini dirancang untuk melengkapi **HAZOP / What-If Analysis**. Kolom *konsekuensi* dan *safeguard (gas detector)* di worksheet yang biasanya diisi berdasarkan penilaian tim kini diberi dasar kuantitatif.
+**Pertanyaan utama:** jika terjadi kebocoran H₂, apakah terbentuk campuran mudah terbakar (≥ 4 %vol, LFL), apakah detektor gas mendeteksinya, dan apakah alarm berbunyi cukup lama sebelum campuran menjadi mudah terbakar?
+
+| | A. Drain buffer tank | B. Tubing keluaran kompresor | C. Charging manifold |
+|---|---|---|---|
+| Lokasi | Dalam gedung | Dalam gedung | Luar gedung (storage area) |
+| Dasar | **Kejadian nyata** (work order 2024) | Kejadian kredibel (What-If) | Kejadian kredibel (What-If) |
+| Tekanan | ± 9,7 bar | ± 165 bar | ± 165 bar |
+| Model HyRAM+ | Akumulasi lapisan H₂ di plafon | Akumulasi lapisan H₂ di plafon | Jet/plume udara terbuka |
+| Detektor | Terpasang di plafon, alarm 25 % LEL | Terpasang di plafon, alarm 25 % LEL | Belum ada → analisis penempatan |
 
 ## Metode
 
 | Langkah | Isi | Sumber |
 |---|---|---|
-| 1. Model jet/plume H₂ | Model integral jet/plume buoyant (choked flow + notional nozzle + persamaan konservasi sepanjang jet) | **HyRAM+ v6.1**, Sandia National Laboratories, dipakai sebagai library |
-| 2. Kasus GHP | Tangki 350 bar, 30 °C (iklim tropis), titik bocor 1,5 m di atas tanah, lubang 3 mm | Asumsi tugas ini |
-| 3. Sensitivitas | Diameter lubang 0,5–10 mm × tekanan 30/100/350/500 bar (electrolyzer → tangki tekanan tinggi) | Tugas ini |
-| 4. Konsentrasi di titik detektor (3D) | Fungsi baru yang merotasi koordinat detektor ke bidang jet, lalu memakai profil Gaussian HyRAM+. Divalidasi identik dengan `Jet._radial_profile` | **Kontribusi tugas ini** |
-| 5. Monte Carlo (1000 sampel) | *d* log-uniform 0,2–6,2 mm; *P* segitiga (250, 350, 375) bar; elevasi −30°…90°; azimut 0–360° | **Kontribusi tugas ini** |
-| 6. Penempatan detektor | 164 kandidat lokasi; alarm 10 % LFL (0,4 %vol); pemilihan kombinasi detektor dengan algoritma *greedy* | **Kontribusi tugas ini** |
+| Model fisis | Model *indoor release* (jet → plume → lapisan bercampur di plafon, ventilasi, blowdown) dan model jet/plume buoyant | **HyRAM+ v6.1**, Sandia National Laboratories, dipakai sebagai library |
+| Data masukan | Tekanan operasi, volume buffer tank, ukuran drain dan tubing, ukuran ruangan, setelan alarm detektor | Data plant (dirangkum) |
+| Monte Carlo A & B | 100 sampel per skenario; ukuran lubang, tekanan, inventori, bukaan ventilasi, arah semburan | **Kontribusi tugas ini** |
+| Waktu peringatan detektor | Selisih waktu antara alarm detektor plafon (1 %vol) dan saat lapisan mencapai LFL (4 %vol) | **Kontribusi tugas ini** |
+| Konsentrasi di titik detektor (3D) | Fungsi baru dari profil Gaussian HyRAM+, divalidasi identik dengan `Jet._radial_profile` | **Kontribusi tugas ini** |
+| Monte Carlo C & penempatan detektor | 300 sampel; 132 kandidat lokasi detektor; pemilihan kombinasi dengan algoritma *greedy* | **Kontribusi tugas ini** |
+
+### Data plant vs asumsi
+
+| Parameter | Nilai | Sumber |
+|---|---|---|
+| Tekanan buffer tank | 9,7 bar (regulator 9–11 bar) | data plant |
+| Volume buffer tank | 0,91 m³ (240 galon) | data plant |
+| Drain buffer tank | 3/4" (ID 20,9 mm) | data plant |
+| Tekanan keluaran kompresor | ±165 bar | data plant |
+| Tubing tekanan tinggi | 1/4" × 0,035" (ID 4,57 mm) | data plant |
+| Ukuran Hydrogen Generation Room | 6,8 × 5,6 m | data plant (layout) |
+| Alarm detektor gas | 25 % LEL (1 %vol), dipasang di plafon | data plant |
+| Tinggi plafon | 4,0 m | **asumsi** |
+| Bukaan ventilasi | 0,1–0,5 m² atas & bawah | **asumsi** |
+| Inventori tekanan tinggi | 0,1–0,4 m³ (2–8 tabung 50 L) | **asumsi** |
 
 ### Modifikasi terhadap kode asli HyRAM+
-- Batas integrasi jet `Ymin` diturunkan dari 7×10⁻⁴ (default, ≈ 1 %vol) ke 1×10⁻⁴ (≈ 0,14 %vol). Dengan nilai default, konsentrasi di ambang alarm detektor (0,4 %vol) terpotong.
-- Model HyRAM+ hanya menghasilkan medan konsentrasi 2D pada bidang jet. Tugas ini menambahkan perhitungan konsentrasi di titik 3D sembarang, sehingga arah kebocoran dan posisi detektor bisa divariasikan.
+- Batas integrasi jet `Ymin` diturunkan dari 7×10⁻⁴ (default, ≈ 1 %vol) ke 1×10⁻⁴ (≈ 0,14 %vol). Dengan nilai default, konsentrasi di sekitar ambang alarm detektor terpotong.
+- Model jet HyRAM+ hanya menghasilkan medan konsentrasi 2D pada bidang jet. Tugas ini menambahkan perhitungan konsentrasi di titik 3D sembarang, sehingga arah kebocoran dan posisi detektor bisa divariasikan.
 - Kode HyRAM+ sendiri tidak diubah. Semua tambahan berada di dalam notebook.
 
 ## Hasil utama
 
-| Hasil | Nilai |
-|---|---|
-| Kasus dasar (3 mm, 350 bar, horizontal): laju bocor | 146 g/s |
-| Kasus dasar: jarak ke LFL 4 % / 1 % / 0,4 % | 12,9 m / 49,8 m / 96,2 m |
-| Monte Carlo: jarak LFL median / P90 / P95 | 4,5 m / 18,0 m / 21,4 m |
-| Lokasi detektor tunggal terbaik | tepat di atas sumber, tinggi 2 m → P(deteksi) ≈ 10 % |
-| Cakupan 4 / 10 detektor terpilih | ≈ 18 % / ≈ 26 % kebocoran signifikan |
+| | A. Buffer tank (dalam) | B. Kompresor (dalam) | C. Manifold (luar) |
+|---|---|---|---|
+| Kasus dasar, lubang 1 mm | Lapisan maks. 1,9 %vol; alarm 38 s; **tidak** mencapai LFL | Alarm 2 s; LFL tercapai 120 s; waktu peringatan 118 s | Laju 7,8 g/s; zona LFL 3,0 m |
+| Monte Carlo: terdeteksi | 100 % | 100 % | 7 % (1 detektor terbaik), 17 % (6 detektor) |
+| Monte Carlo: lapisan/zona ≥ LFL | 42 % kasus (lubang ≥ 1,8 mm) | 76 % kasus (lubang ≥ 0,3 mm) | Zona LFL median 2,1 m, P95 10,8 m |
+| Median waktu peringatan | 120 s | **44 s** (55 % kasus < 60 s) | – |
+| Overpressure jika menyala (median) | 127 kPa | 395 kPa | – |
 
-![Kontur kasus dasar](figures/kontur_kasus_dasar.png)
-![Sebaran jarak LFL](figures/monte_carlo_jarak_LFL.png)
-![Penempatan detektor](figures/penempatan_detektor.png)
+![Skenario B](figures/B_kompresor_dalam_gedung.png)
+![Monte Carlo dalam gedung](figures/AB_monte_carlo_dalam_gedung.png)
+![Penempatan detektor luar gedung](figures/C_penempatan_detektor.png)
 
 ### Interpretasi
-- **Ukuran lubang adalah faktor paling dominan.** Jarak LFL hampir sebanding lurus dengan diameter lubang. Karena itu zona bahaya sebaiknya ditetapkan dari nilai P90/P95 Monte Carlo, bukan dari satu kasus.
-- **Plume H₂ naik (buoyant).** Detektor di atas sumber jauh lebih efektif daripada detektor rendah (0,5 m), yang hampir tidak pernah mendeteksi.
-- **Cakupan detektor titik di area terbuka rendah.** Jet H₂ bertekanan tinggi itu sempit dan bermomentum besar. Semburan mendatar atau ke bawah lewat di antara detektor, sehingga yang terdeteksi didominasi semburan ke atas.
-- **Implikasi untuk HAZOP/What-If:** "gas detector" tidak bisa begitu saja diklaim sebagai safeguard efektif untuk skenario kebocoran jet di area terbuka. Rekomendasi: kanopi/hood pengumpul gas di atas titik bocor potensial, detektor ultrasonik, atau detektor open-path.
+- **Di dalam gedung, detektor plafon andal untuk mendeteksi.** H₂ naik dan terkumpul di plafon, sehingga semua kebocoran terdeteksi.
+- **Masalahnya adalah waktu.** Pada sisi tekanan tinggi (B), lapisan mudah terbakar terbentuk rata-rata kurang dari 1 menit setelah alarm. Respons manual operator kemungkinan terlambat, jadi alarm perlu terhubung **otomatis** ke shutdown kompresor dan elektroliser, isolasi sumber, dan ventilasi darurat.
+- **Kebocoran nyata di buffer tank (A)** hanya mencapai LFL jika lubangnya cukup besar (≥ ±1,8 mm). Kebocoran sambungan kecil seperti di work order 2024 terdeteksi tanpa membentuk campuran mudah terbakar.
+- **Di luar gedung (C), detektor titik hampir tidak efektif.** Jet tekanan tinggi itu sempit dan mudah lolos. Pertimbangkan detektor ultrasonik atau open-path.
+- **Implikasi untuk HAZOP/What-If:** "gas detector" baru layak diklaim sebagai safeguard jika dihubungkan dengan aksi otomatis, dan efektivitasnya berbeda antara dalam dan luar gedung.
 
 ## Cara menjalankan
 
 **Google Colab (disarankan)**
-1. Klik tombol *Open in Colab* di atas, atau di Colab pilih *File → Open notebook → GitHub* lalu tempel URL repositori ini.
-2. Jalankan sel instalasi (`pip install "hyram==6.1" "scipy<1.15"`).
-3. Pesan merah `pip dependency resolver ... jax requires scipy>=1.15` aman diabaikan. Pilih *Runtime → Restart session*, klik sel Bagian 2, lalu *Runtime → Run after*.
-4. Waktu jalan total sekitar 2–3 menit (Monte Carlo 1000 sampel ≈ 0,1 s per sampel).
+1. Klik tombol *Open in Colab* di atas.
+2. Jalankan sel instalasi (`pip install "hyram==6.1" "scipy<1.15"`). Pesan merah `pip dependency resolver ... jax requires scipy>=1.15` aman diabaikan.
+3. Pilih *Runtime → Restart session*, lalu *Runtime → Run all*.
+4. Waktu jalan total sekitar 10–15 menit di Colab, karena Monte Carlo model ruangan sekitar 1 s per sampel.
 
 **Lokal**
 ```bash
@@ -66,7 +88,7 @@ jupyter notebook H2_leak_dispersion_detector_placement.ipynb
 
 > ⚠️ HyRAM+ 6.1 menghasilkan error `dopri5._solout() takes 3 positional arguments but 7 were given` dengan SciPy ≥ 1.15, sehingga versi SciPy harus < 1.15.
 
-**Mengganti skenario:** ubah dictionary `SKENARIO` di Bagian 2 (tekanan, suhu, tinggi titik bocor, diameter lubang) dan distribusi Monte Carlo di Bagian 6 sesuai worksheet HAZOP/What-If.
+**Mengganti data:** ubah tabel `PLANT` di Bagian 2 (tekanan, volume, ukuran ruangan, setelan alarm) serta distribusi Monte Carlo di masing-masing skenario.
 
 ## Struktur repositori
 
@@ -79,12 +101,12 @@ jupyter notebook H2_leak_dispersion_detector_placement.ipynb
 
 ## Keterbatasan
 
-- Udara diam (tanpa angin). Angin akan membelokkan plume dan mengubah lokasi detektor optimal.
-- Ruang terbuka tanpa halangan. Akumulasi di bawah atap/kanopi atau di dalam enclosure tidak dimodelkan.
-- Kebocoran tunak. Penurunan tekanan tangki selama kebocoran diabaikan (konservatif).
-- Semburan yang langsung menghantam tanah tidak dimodelkan.
+- Tinggi plafon, ventilasi, dan inventori tekanan tinggi adalah asumsi.
+- Model dalam gedung menganggap lapisan tercampur merata, sehingga konsentrasi lokal dekat jet bisa lebih tinggi. Ventilasi mekanis/HVAC tidak dimodelkan.
+- Model luar gedung: udara diam, atap storage area tidak dimodelkan, dan laju bocor konstan.
 - Detektor dianggap ideal. Waktu respons dan keandalan (PFD) belum dimasukkan, dan bisa dikembangkan lewat LOPA.
-- Distribusi Monte Carlo adalah asumsi. Sebaiknya diganti dengan data frekuensi kebocoran komponen.
+- Overpressure adalah nilai maksimum HyRAM+ jika lapisan menyala pada saat terburuk, bukan prediksi pasti.
+- Work order "kebocoran tahap 2 kompresor" (2025) kemungkinan merujuk ke kebocoran diafragma internal. Skenario B dianalisis sebagai kejadian What-If, bukan rekonstruksi kejadian tersebut.
 
 ## Penggunaan alat bantu AI
 
@@ -94,7 +116,7 @@ Kode dan README disusun dengan bantuan asisten AI (Claude), lalu telah dibaca, d
 
 1. Ehrhart, B. D., Hecht, E. S., & Devin, M. C. (2025). *Hydrogen Plus Other Alternative Fuels Risk Assessment Models (HyRAM+) Version 6.0 Technical Reference Manual* (SAND2025-04942). Sandia National Laboratories.
 2. Sandia National Laboratories (2025). *HyRAM+ v6.1* [Computer software]. https://github.com/sandialabs/hyram. doi:10.11578/dc.20251106.9
-3. CCPS (2001). *Layer of Protection Analysis: Simplified Process Risk Assessment*. AIChE.
+3. Data plant: riwayat work order dan data teknis vendor H2 plant (internal, tidak dipublikasikan).
 
 ## Lisensi
 
