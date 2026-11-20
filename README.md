@@ -2,7 +2,7 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ekoenviroits/ADKP_eko/blob/main/H2_leak_dispersion_detector_placement.ipynb)
 
-> Tugas pengganti UAS: pemodelan keselamatan proses.
+> Tugas UAS: Pemodelan
 
 ## Ringkasan
 
