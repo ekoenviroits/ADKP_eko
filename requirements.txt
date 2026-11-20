@@ -1,0 +1,7 @@
+hyram==6.1
+scipy<1.15
+numpy
+pandas
+matplotlib
+jinja2
+jupyter
