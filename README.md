@@ -61,9 +61,14 @@ Masukan model diambil dari **data plant**, yaitu riwayat work order 2021–2026 
 | Median waktu peringatan | 120 s | **44 s** (55 % kasus < 60 s) | – |
 | Overpressure jika menyala (median) | 127 kPa | 395 kPa | – |
 
+**Sebaran H₂ di penampang ruangan (Skenario B, bocor 1 mm):** jet dari titik bocor, lalu lapisan yang menebal di bawah plafon.
+![Sebaran B di ruangan](figures/B_sebaran_penampang_ruangan.png)
 ![Skenario B](figures/B_kompresor_dalam_gedung.png)
 ![Monte Carlo dalam gedung](figures/AB_monte_carlo_dalam_gedung.png)
-![Penempatan detektor luar gedung](figures/C_penempatan_detektor.png)
+
+**Luar gedung (Skenario C):** sebaran zona mudah terbakar, tata letak detektor terpilih, dan kebocoran yang terdeteksi vs lolos.
+![Kontur C](figures/C_kontur_charging_manifold.png)
+![Sebaran dan detektor C](figures/C_sebaran_dan_tata_letak_detektor.png)
 
 ### Interpretasi
 - **Di dalam gedung, detektor plafon andal untuk mendeteksi.** H₂ naik dan terkumpul di plafon, sehingga semua kebocoran terdeteksi.
