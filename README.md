@@ -1,9 +1,8 @@
 # Model Dispersi Kebocoran Hidrogen & Penempatan Detektor Gas di Green Hydrogen Plant
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/USERNAME/ghp-h2-leak-detection/blob/main/H2_leak_dispersion_detector_placement.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ekoenviroits/ADKP_eko/blob/main/H2_leak_dispersion_detector_placement.ipynb)
 
 > Tugas pengganti UAS: pemodelan keselamatan proses.
-> Ganti `USERNAME` pada tautan di atas dengan username GitHub Anda.
 
 ## Ringkasan
 
