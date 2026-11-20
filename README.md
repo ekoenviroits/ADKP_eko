@@ -55,7 +55,7 @@ Model ini dirancang untuk melengkapi **HAZOP / What-If Analysis**. Kolom *konsek
 **Google Colab (disarankan)**
 1. Klik tombol *Open in Colab* di atas, atau di Colab pilih *File → Open notebook → GitHub* lalu tempel URL repositori ini.
 2. Jalankan sel instalasi (`pip install "hyram==6.1" "scipy<1.15"`).
-3. Jika Colab meminta restart, pilih *Runtime → Restart session*, lalu jalankan semua sel mulai Bagian 2.
+3. Pesan merah `pip dependency resolver ... jax requires scipy>=1.15` aman diabaikan. Pilih *Runtime → Restart session*, klik sel Bagian 2, lalu *Runtime → Run after*.
 4. Waktu jalan total sekitar 2–3 menit (Monte Carlo 1000 sampel ≈ 0,1 s per sampel).
 
 **Lokal**
