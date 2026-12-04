@@ -1,16 +1,63 @@
 # Model Kebocoran Hidrogen & Efektivitas Detektor Gas di H2 Plant
 
+**Model first principles (HyRAM+) dan Monte Carlo untuk menilai kebocoran H₂ dan efektivitas safeguard di H2 plant pendingin generator**
+
+| | |
+|---|---|
+| **Nama** | Eko Purwanto |
+| **NPM** | 2506564090 |
+| **Program** | Magister Teknik Kimia, Peminatan Manajemen Keselamatan Proses, Universitas Indonesia |
+| **Mata kuliah** | Analisis Data dalam Keselamatan Proses 2026 |
+| **Dosen** | Ir. Riezqa Andika, Ph.D. |
+| **Tugas** | Tugas UAS: Pemodelan |
+| **Versi** | v3 (4 Desember 2026) |
+
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ekoenviroits/ADKP_eko/blob/main/H2_leak_dispersion_detector_placement.ipynb)
 
-> Tugas UAS: Pemodelan
+---
 
 ## Ringkasan
 
-Repositori ini memodelkan kebocoran hidrogen di **H2 plant pendingin generator di sebuah PLTGU**. Plant terdiri dari elektroliser alkali (KOH) ±5,6 Nm³/jam, dryer, buffer tank, dan kompresor diafragma 2 tahap di dalam *Hydrogen Generation Room*, serta *charging manifold* dan tabung H₂ di *storage area* beratap di sebelahnya.
+Repositori ini memodelkan kebocoran hidrogen di **H2 plant pendingin generator di sebuah PLTGU** dengan model fisis HyRAM+ (Sandia National Laboratories) dan simulasi Monte Carlo. Masukannya berasal dari data plant: riwayat work order 2021–2026 dan data teknis vendor.
 
-Masukan model diambil dari **data plant**, yaitu riwayat work order 2021–2026 dan data teknis vendor (tekanan operasi, ukuran peralatan, layout ruangan, setelan detektor gas). Nilai yang dipakai dirangkum secara umum. Dokumen asli bersifat internal dan **tidak** disertakan di repositori ini.
+**Temuan utama:**
 
-**Pertanyaan utama:** jika terjadi kebocoran H₂, apakah terbentuk campuran mudah terbakar (≥ 4 %vol, LFL), apakah detektor gas mendeteksinya, dan apakah alarm berbunyi cukup lama sebelum campuran menjadi mudah terbakar?
+- **Di dalam gedung, detektor plafon mendeteksi 100 % kebocoran**, karena H₂ naik dan terkumpul di plafon.
+- **Check valve adalah safeguard kunci di sisi tekanan tinggi (165 bar).** Jika berfungsi, hanya **3 %** kebocoran yang membuat ruangan mudah terbakar. Jika gagal, angkanya naik menjadi **69 %**.
+- **Excess flow valve (450 Nm³/jam) tidak menutup celah itu.** EFV baru menutup untuk lubang di atas ±1,2 mm, padahal lubang 0,25 mm sudah cukup berbahaya jika check valve gagal.
+- **Waktu dari alarm sampai ruangan mudah terbakar** bervariasi dari beberapa detik sampai beberapa menit, dan 15–26 % kasus kurang dari 1 menit. Alarm sebaiknya terhubung otomatis ke shutdown.
+- **Di luar gedung, detektor titik hanya menangkap 7–17 %** kebocoran jet bertekanan tinggi.
+
+> Nilai dari data plant dirangkum secara umum. Dokumen asli bersifat internal dan **tidak** disertakan di repositori ini.
+
+---
+
+## Daftar isi
+
+1. [Latar belakang](#1-latar-belakang)
+2. [Pertanyaan yang dijawab](#2-pertanyaan-yang-dijawab)
+3. [Cara kerja model](#3-cara-kerja-model)
+4. [Data plant dan asumsi](#4-data-plant-dan-asumsi)
+5. [Hasil](#5-hasil)
+6. [Tutorial menjalankan model](#6-tutorial-menjalankan-model)
+7. [Panduan membaca kode](#7-panduan-membaca-kode)
+8. [Struktur repo](#8-struktur-repo)
+9. [Asumsi dan keterbatasan](#9-asumsi-dan-keterbatasan)
+10. [Referensi](#10-referensi)
+11. [Pernyataan penggunaan AI](#11-pernyataan-penggunaan-ai)
+12. [Lisensi](#12-lisensi)
+
+---
+
+## 1. Latar belakang
+
+Generator besar di PLTGU didinginkan dengan gas hidrogen. Hidrogen untuk keperluan ini diproduksi di lokasi oleh H2 plant: elektroliser alkali (KOH) ±5,6 Nm³/jam, dryer, buffer tank, dan kompresor diafragma 2 tahap di dalam *Hydrogen Generation Room*, lalu disimpan dalam tabung bertekanan ±165 bar di *storage area* beratap di sebelahnya.
+
+Hidrogen sangat mudah terbakar (LFL 4 %vol), sangat ringan sehingga naik dan menumpuk di bawah plafon, dan mudah bocor dari sambungan. Riwayat work order plant mencatat kebocoran nyata di sambungan drain buffer tank (2024). Dalam analisis HAZOP atau What-If, kebocoran seperti ini biasanya dianggap terkendali oleh *safeguard* seperti detektor gas, check valve, dan excess flow valve, tetapi efektivitasnya jarang diuji secara kuantitatif. Model ini mengisi celah tersebut.
+
+## 2. Pertanyaan yang dijawab
+
+> Jika terjadi kebocoran H₂, apakah terbentuk campuran mudah terbakar (≥ 4 %vol, LFL), apakah detektor gas mendeteksinya, dan apakah alarm berbunyi cukup lama sebelum campuran menjadi mudah terbakar?
 
 | | A. Drain buffer tank | B1. Tubing kompresor, check valve berfungsi | B2. Tubing kompresor, check valve gagal | C. Charging manifold |
 |---|---|---|---|---|
@@ -21,7 +68,7 @@ Masukan model diambil dari **data plant**, yaitu riwayat work order 2021–2026 
 | Model HyRAM+ | Akumulasi di plafon | Akumulasi di plafon | Akumulasi di plafon | Jet/plume udara terbuka |
 | Detektor | Plafon, alarm 25 % LEL | Plafon, alarm 25 % LEL | Plafon, alarm 25 % LEL | Belum ada → analisis penempatan |
 
-## Metode
+## 3. Cara kerja model
 
 | Langkah | Isi | Sumber |
 |---|---|---|
@@ -34,7 +81,12 @@ Masukan model diambil dari **data plant**, yaitu riwayat work order 2021–2026 
 | Konsentrasi di titik detektor (3D) | Fungsi baru dari profil Gaussian HyRAM+, divalidasi identik dengan `Jet._radial_profile` | **Kontribusi tugas ini** |
 | Monte Carlo C & penempatan detektor | 300 sampel; 132 kandidat lokasi detektor; pemilihan kombinasi dengan algoritma *greedy* | **Kontribusi tugas ini** |
 
-### Data plant vs asumsi
+**Modifikasi terhadap kode asli HyRAM+**
+- Batas integrasi jet `Ymin` diturunkan dari 7×10⁻⁴ (default, ≈ 1 %vol) ke 1×10⁻⁴ (≈ 0,14 %vol). Dengan nilai default, konsentrasi di sekitar ambang alarm detektor terpotong.
+- Model jet HyRAM+ hanya menghasilkan medan konsentrasi 2D pada bidang jet. Tugas ini menambahkan perhitungan konsentrasi di titik 3D sembarang, sehingga arah kebocoran dan posisi detektor bisa divariasikan.
+- Kode HyRAM+ sendiri tidak diubah. Semua tambahan berada di dalam notebook.
+
+## 4. Data plant dan asumsi
 
 | Parameter | Nilai | Sumber |
 |---|---|---|
@@ -52,12 +104,7 @@ Masukan model diambil dari **data plant**, yaitu riwayat work order 2021–2026 
 | Isi tubing sisi kompresor | 2–10 L | **asumsi** |
 | Volume per tabung | ±50 L (1 cradle ≈ 1,25 m³) | **asumsi** |
 
-### Modifikasi terhadap kode asli HyRAM+
-- Batas integrasi jet `Ymin` diturunkan dari 7×10⁻⁴ (default, ≈ 1 %vol) ke 1×10⁻⁴ (≈ 0,14 %vol). Dengan nilai default, konsentrasi di sekitar ambang alarm detektor terpotong.
-- Model jet HyRAM+ hanya menghasilkan medan konsentrasi 2D pada bidang jet. Tugas ini menambahkan perhitungan konsentrasi di titik 3D sembarang, sehingga arah kebocoran dan posisi detektor bisa divariasikan.
-- Kode HyRAM+ sendiri tidak diubah. Semua tambahan berada di dalam notebook.
-
-## Hasil utama
+## 5. Hasil
 
 | | A. Buffer tank (dalam) | B1. Check valve berfungsi | B2. Check valve gagal | C. Manifold (luar) |
 |---|---|---|---|---|
@@ -77,7 +124,7 @@ Masukan model diambil dari **data plant**, yaitu riwayat work order 2021–2026 
 ![Kontur C](figures/C_kontur_charging_manifold.png)
 ![Sebaran dan detektor C](figures/C_sebaran_dan_tata_letak_detektor.png)
 
-### Interpretasi
+**Interpretasi**
 - **Di dalam gedung, detektor plafon andal untuk mendeteksi.** H₂ naik dan terkumpul di plafon, sehingga semua kebocoran terdeteksi.
 - **Check valve adalah safeguard kunci di sisi tekanan tinggi.** Jika berfungsi (B1), isi tubing sisi kompresor terlalu sedikit untuk membuat ruangan mudah terbakar, kecuali lubangnya besar. Jika gagal (B2), aliran balik dari tabung membuat 69 % kebocoran mencapai LFL.
 - **Excess flow valve tidak menutup celah itu.** EFV hanya memutus aliran di atas 450 Nm³/jam (setara lubang ±1,2 mm). Padahal kebocoran sekecil 0,25 mm sudah cukup untuk membentuk lapisan mudah terbakar jika check valve gagal.
@@ -86,13 +133,13 @@ Masukan model diambil dari **data plant**, yaitu riwayat work order 2021–2026 
 - **Di luar gedung (C), detektor titik hampir tidak efektif.** Jet tekanan tinggi itu sempit dan mudah lolos. Pertimbangkan detektor ultrasonik atau open-path.
 - **Implikasi untuk HAZOP/What-If:** "gas detector" baru layak diklaim sebagai safeguard jika dihubungkan dengan aksi otomatis, dan efektivitasnya berbeda antara dalam dan luar gedung. Keandalan check valve perlu dijamin (uji berkala atau check valve ganda) dan dinilai dalam LOPA.
 
-## Cara menjalankan
+## 6. Tutorial menjalankan model
 
 **Google Colab (disarankan)**
 1. Klik tombol *Open in Colab* di atas.
 2. Jalankan sel instalasi (`pip install "hyram==6.1" "scipy<1.15"`). Pesan merah `pip dependency resolver ... jax requires scipy>=1.15` aman diabaikan.
 3. Pilih *Runtime → Restart session*, lalu *Runtime → Run all*.
-4. Waktu jalan total sekitar 10–15 menit di Colab, karena Monte Carlo model ruangan sekitar 1 s per sampel.
+4. Pastikan Bagian 2 menampilkan `SciPy : 1.14.x`. Waktu jalan total sekitar 10–15 menit, karena Monte Carlo model ruangan sekitar 1 s per sampel.
 
 **Lokal**
 ```bash
@@ -104,16 +151,32 @@ jupyter notebook H2_leak_dispersion_detector_placement.ipynb
 
 **Mengganti data:** ubah tabel `PLANT` di Bagian 2 (tekanan, volume, ukuran ruangan, setelan alarm) serta distribusi Monte Carlo di masing-masing skenario.
 
-## Struktur repositori
+## 7. Panduan membaca kode
+
+| Bagian notebook | Isi | Fungsi utama |
+|---|---|---|
+| 1. Instalasi | Memasang HyRAM+ dan SciPy versi yang cocok | – |
+| 2. Impor & data plant | Tabel `PLANT` berisi semua masukan, ditandai [plant] atau [asumsi] | `h2()` membuat fluida H₂ pada tekanan tertentu |
+| Model dalam gedung | Simulasi kebocoran di Hydrogen Generation Room | `bocor_dalam()` menjalankan model *indoor release* dan menghitung waktu alarm dan waktu LFL; `plot_waktu()` dan `gambar_ruang()` menggambar hasilnya |
+| Skenario A | Drain buffer tank, 9,7 bar | `bocor_dalam()` |
+| Skenario B | Tubing kompresor 165 bar, check valve berfungsi (B1) vs gagal (B2), ambang EFV | `bocor_dalam()` |
+| Monte Carlo A, B1, B2 | 80 sampel acak per skenario dan ringkasannya | `mc_dalam()` |
+| Skenario C | Charging manifold di luar gedung, model jet | `buat_jet()` |
+| C.1 Sensitivitas | Jarak LFL untuk berbagai tekanan dan diameter lubang | `buat_jet()` |
+| C.2 Fungsi baru | Konsentrasi H₂ di titik 3D (posisi detektor), dengan validasi terhadap HyRAM+ | `fraksi_mol_di_titik()` |
+| C.3 Monte Carlo & penempatan detektor | 300 sampel, 132 kandidat lokasi, pemilihan detektor terbaik | `pilih_detektor()` (algoritma greedy) |
+| Kesimpulan otomatis | Ringkasan angka dan implikasi untuk HAZOP/What-If | – |
+
+## 8. Struktur repo
 
 ```
 ├── H2_leak_dispersion_detector_placement.ipynb   # notebook utama (sudah berisi output)
-├── requirements.txt
+├── requirements.txt                              # daftar library untuk menjalankan di luar Colab
 ├── figures/                                      # grafik hasil untuk README
 └── README.md
 ```
 
-## Keterbatasan
+## 9. Asumsi dan keterbatasan
 
 - Ventilasi, isi tubing sisi kompresor, dan volume per tabung adalah asumsi. Tinggi plafon diturunkan dari syarat minimum vendor.
 - Skenario B2 memakai satu cradle. Jika beberapa cradle terhubung, inventori lebih besar dan hasilnya lebih buruk.
@@ -123,16 +186,16 @@ jupyter notebook H2_leak_dispersion_detector_placement.ipynb
 - Overpressure adalah nilai maksimum HyRAM+ jika lapisan menyala pada saat terburuk, bukan prediksi pasti.
 - Work order "kebocoran tahap 2 kompresor" (2025) kemungkinan merujuk ke kebocoran diafragma internal. Skenario B1/B2 dianalisis sebagai kejadian What-If, bukan rekonstruksi kejadian tersebut.
 
-## Penggunaan alat bantu AI
-
-Kode dan README disusun dengan bantuan asisten AI (Claude), lalu telah dibaca, dijalankan, dan diperiksa oleh penulis. Penulis bertanggung jawab atas isi dan interpretasi model.
-
-## Referensi
+## 10. Referensi
 
 1. Ehrhart, B. D., Hecht, E. S., & Devin, M. C. (2025). *Hydrogen Plus Other Alternative Fuels Risk Assessment Models (HyRAM+) Version 6.0 Technical Reference Manual* (SAND2025-04942). Sandia National Laboratories.
 2. Sandia National Laboratories (2025). *HyRAM+ v6.1* [Computer software]. https://github.com/sandialabs/hyram. doi:10.11578/dc.20251106.9
 3. Data plant: riwayat work order dan data teknis vendor H2 plant (internal, tidak dipublikasikan).
 
-## Lisensi
+## 11. Pernyataan penggunaan AI
+
+Kode dan README disusun dengan bantuan asisten AI (Claude), lalu telah dibaca, dijalankan, dan diperiksa oleh penulis. Penulis bertanggung jawab atas isi dan interpretasi model.
+
+## 12. Lisensi
 
 HyRAM+ dirilis dengan lisensi **GPL-3.0**. Karena notebook ini memakai HyRAM+ sebagai library, kode di repositori ini juga dibagikan di bawah GPL-3.0.
