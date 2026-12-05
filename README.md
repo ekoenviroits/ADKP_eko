@@ -18,7 +18,7 @@
 
 ## Ringkasan
 
-Repositori ini memodelkan kebocoran hidrogen di **H2 plant pendingin generator di sebuah PLTGU** dengan model fisis HyRAM+ (Sandia National Laboratories) dan simulasi Monte Carlo. Masukannya berasal dari data plant: riwayat work order 2021–2026 dan data teknis vendor.
+Repositori ini memodelkan kebocoran hidrogen di **H2 plant pendingin generator di sebuah PLTGU** dengan model fisis HyRAM+ (Ehrhart dkk., 2025; Sandia National Laboratories, 2025) dan simulasi Monte Carlo. Masukannya berasal dari data plant: riwayat work order 2021–2026 dan data teknis vendor (Data internal H2 plant, 2026).
 
 **Temuan utama:**
 
@@ -53,7 +53,7 @@ Repositori ini memodelkan kebocoran hidrogen di **H2 plant pendingin generator d
 
 Generator besar di PLTGU didinginkan dengan gas hidrogen. Hidrogen untuk keperluan ini diproduksi di lokasi oleh H2 plant: elektroliser alkali (KOH) ±5,6 Nm³/jam, dryer, buffer tank, dan kompresor diafragma 2 tahap di dalam *Hydrogen Generation Room*, lalu disimpan dalam tabung bertekanan ±165 bar di *storage area* beratap di sebelahnya.
 
-Hidrogen sangat mudah terbakar (LFL 4 %vol), sangat ringan sehingga naik dan menumpuk di bawah plafon, dan mudah bocor dari sambungan. Riwayat work order plant mencatat kebocoran nyata di sambungan drain buffer tank (2024). Dalam analisis HAZOP atau What-If, kebocoran seperti ini biasanya dianggap terkendali oleh *safeguard* seperti detektor gas, check valve, dan excess flow valve, tetapi efektivitasnya jarang diuji secara kuantitatif. Model ini mengisi celah tersebut.
+Hidrogen sangat mudah terbakar (LFL 4 %vol), sangat ringan sehingga naik dan menumpuk di bawah plafon, dan mudah bocor dari sambungan (International Organization for Standardization [ISO], 2015; Molkov, 2012a). Karena itu pembangkitan, penyimpanan, dan perpipaan hidrogen diatur secara khusus (National Fire Protection Association [NFPA], 2023). Riwayat work order plant mencatat kebocoran nyata di sambungan drain buffer tank (2024). Dalam analisis HAZOP atau What-If, kebocoran seperti ini biasanya dianggap terkendali oleh *safeguard* seperti detektor gas, check valve, dan excess flow valve, tetapi efektivitasnya jarang diuji secara kuantitatif. Padahal suatu safeguard baru dapat diklaim sebagai lapisan proteksi jika efektivitas dan keandalannya terbukti (Center for Chemical Process Safety [CCPS], 2001). Model ini mengisi celah tersebut.
 
 ## 2. Pertanyaan yang dijawab
 
@@ -81,6 +81,8 @@ Hidrogen sangat mudah terbakar (LFL 4 %vol), sangat ringan sehingga naik dan men
 | Konsentrasi di titik detektor (3D) | Fungsi baru dari profil Gaussian HyRAM+, divalidasi identik dengan `Jet._radial_profile` | **Kontribusi tugas ini** |
 | Monte Carlo C & penempatan detektor | 300 sampel; 132 kandidat lokasi detektor; pemilihan kombinasi dengan algoritma *greedy* | **Kontribusi tugas ini** |
 
+Model jet di Skenario C mengikuti model jet buoyant H₂ dari Houf dan Schefer (2008). Model di dalam gedung memakai konsep lapisan gas ringan di bawah plafon yang keluar-masuk lewat bukaan atas dan bawah, sejalan dengan teori ventilasi alami Linden dkk. (1990); perilaku kebocoran H₂ di ruang tertutup juga telah dipelajari secara eksperimental, misalnya oleh Merilo dkk. (2011). Komputasi memakai NumPy (Harris dkk., 2020), pandas (McKinney, 2010), Matplotlib (Hunter, 2007), dan SciPy (Virtanen dkk., 2020).
+
 **Modifikasi terhadap kode asli HyRAM+**
 - Batas integrasi jet `Ymin` diturunkan dari 7×10⁻⁴ (default, ≈ 1 %vol) ke 1×10⁻⁴ (≈ 0,14 %vol). Dengan nilai default, konsentrasi di sekitar ambang alarm detektor terpotong.
 - Model jet HyRAM+ hanya menghasilkan medan konsentrasi 2D pada bidang jet. Tugas ini menambahkan perhitungan konsentrasi di titik 3D sembarang, sehingga arah kebocoran dan posisi detektor bisa divariasikan.
@@ -100,7 +102,7 @@ Hidrogen sangat mudah terbakar (LFL 4 %vol), sangat ringan sehingga naik dan men
 | Check valve & excess flow valve | ada; EFV 450 Nm³/jam | data plant |
 | Penyimpanan | 4 cradle × 25 tabung, manifold 168–172 bar | data plant |
 | Tinggi plafon | 3,5 m (syarat vendor ≥ 1,85 m panel + 1,52 m = 3,37 m) | diturunkan dari data plant |
-| Bukaan ventilasi | 0,1–0,5 m² atas & bawah (vendor hanya mensyaratkan *well-ventilated room*) | **asumsi** |
+| Bukaan ventilasi | 0,1–0,5 m² atas & bawah (vendor hanya mensyaratkan *well-ventilated room*); divariasikan karena desain bukaan sangat memengaruhi akumulasi H₂ (Ghatauray dkk., 2019) | **asumsi** |
 | Isi tubing sisi kompresor | 2–10 L | **asumsi** |
 | Volume per tabung | ±50 L (1 cradle ≈ 1,25 m³) | **asumsi** |
 
@@ -130,8 +132,8 @@ Hidrogen sangat mudah terbakar (LFL 4 %vol), sangat ringan sehingga naik dan men
 - **Excess flow valve tidak menutup celah itu.** EFV hanya memutus aliran di atas 450 Nm³/jam (setara lubang ±1,2 mm). Padahal kebocoran sekecil 0,25 mm sudah cukup untuk membentuk lapisan mudah terbakar jika check valve gagal.
 - **Waktu peringatan bervariasi** dari beberapa detik sampai beberapa menit. Sebagian kasus kurang dari 1 menit, jadi alarm sebaiknya terhubung **otomatis** ke shutdown kompresor dan elektroliser, isolasi sumber, dan ventilasi darurat.
 - **Kebocoran nyata di buffer tank (A)** hanya mencapai LFL jika lubangnya cukup besar (≥ ±1,4 mm). Kebocoran sambungan kecil seperti di work order 2024 terdeteksi tanpa membentuk campuran mudah terbakar.
-- **Di luar gedung (C), detektor titik hampir tidak efektif.** Jet tekanan tinggi itu sempit dan mudah lolos. Pertimbangkan detektor ultrasonik atau open-path.
-- **Implikasi untuk HAZOP/What-If:** "gas detector" baru layak diklaim sebagai safeguard jika dihubungkan dengan aksi otomatis, dan efektivitasnya berbeda antara dalam dan luar gedung. Keandalan check valve perlu dijamin (uji berkala atau check valve ganda) dan dinilai dalam LOPA.
+- **Di luar gedung (C), detektor titik hampir tidak efektif.** Jet tekanan tinggi itu sempit dan mudah lolos. Pertimbangkan detektor ultrasonik atau open-path. Pemilihan dan penempatan detektor perlu mengikuti IEC 60079-29-2 (International Electrotechnical Commission [IEC], 2015), dan penempatan sensor H₂ masih menjadi topik riset aktif (Tchouvelev dkk., 2020).
+- **Implikasi untuk HAZOP/What-If:** "gas detector" baru layak diklaim sebagai safeguard jika dihubungkan dengan aksi otomatis, dan efektivitasnya berbeda antara dalam dan luar gedung. Keandalan check valve perlu dijamin (uji berkala atau check valve ganda) dan dinilai dalam LOPA (CCPS, 2001).
 
 ## 6. Tutorial menjalankan model
 
@@ -187,37 +189,48 @@ jupyter notebook H2_leak_dispersion_detector_placement.ipynb
 - Model dalam gedung menganggap lapisan tercampur merata, sehingga konsentrasi lokal dekat jet bisa lebih tinggi. Ventilasi mekanis/HVAC tidak dimodelkan.
 - Model luar gedung: udara diam, atap storage area tidak dimodelkan, dan laju bocor konstan.
 - Detektor dianggap ideal. Waktu respons dan keandalan (PFD) belum dimasukkan, dan bisa dikembangkan lewat LOPA.
-- Overpressure adalah nilai maksimum HyRAM+ jika lapisan menyala pada saat terburuk, bukan prediksi pasti.
+- Overpressure adalah nilai maksimum HyRAM+ jika lapisan menyala pada saat terburuk, bukan prediksi pasti. Perilaku deflagrasi H₂ di ruang tertutup jauh lebih kompleks (Molkov, 2012b).
 - Work order "kebocoran tahap 2 kompresor" (2025) kemungkinan merujuk ke kebocoran diafragma internal. Skenario B1/B2 dianalisis sebagai kejadian What-If, bukan rekonstruksi kejadian tersebut.
 
 ## 10. Referensi
 
-**Model dan repositori rujukan**
-1. Ehrhart, B. D., Hecht, E. S., & Devin, M. C. (2025). *Hydrogen Plus Other Alternative Fuels Risk Assessment Models (HyRAM+) Version 6.0 Technical Reference Manual* (SAND2025-04942). Sandia National Laboratories.
-2. Sandia National Laboratories (2025). *HyRAM+ v6.1* [Computer software]. https://github.com/sandialabs/hyram. doi:10.11578/dc.20251106.9
+Daftar pustaka ditulis dengan gaya APA edisi ke-7, diurutkan alfabetis.
 
-**Literatur ilmiah: jurnal dan buku**
-3. Houf, W., & Schefer, R. (2008). Analytical and experimental investigation of small-scale unintended releases of hydrogen. *International Journal of Hydrogen Energy*, 33(4), 1435–1444. Dasar model jet buoyant H₂ yang dipakai HyRAM+ (Skenario C).
-4. Linden, P. F., Lane-Serff, G. F., & Smeed, D. A. (1990). Emptying filling boxes: the fluid mechanics of natural ventilation. *Journal of Fluid Mechanics*, 212, 309–335. https://doi.org/10.1017/S0022112090001987. Dasar teori lapisan gas ringan dan ventilasi alami dengan bukaan atas–bawah (Skenario A, B1, B2).
-5. Merilo, E. G., Groethe, M. A., Colton, J. D., & Chiba, S. (2011). Experimental study of hydrogen release accidents in a vehicle garage. *International Journal of Hydrogen Energy*, 36(3), 2436–2444. Eksperimen kebocoran dan deflagrasi H₂ di ruang tertutup.
-6. Ghatauray, T. S., Ingram, J. M., & Holborn, P. G. (2019). A comparison study into low leak rate buoyant gas dispersion in a small fuel cell enclosure using plain and louvre vent passive ventilation schemes. *International Journal of Hydrogen Energy*, 44(17), 8904–8913. https://doi.org/10.1016/j.ijhydene.2018.08.065. Pengaruh desain bukaan ventilasi terhadap akumulasi H₂.
-7. Tchouvelev, A. V., Buttner, W. J., Melideo, D., Baraldi, D., & Angers, B. (2020). Development of risk mitigation guidance for sensor placement inside mechanically ventilated enclosures – Phase 1. *International Journal of Hydrogen Energy*. https://doi.org/10.1016/j.ijhydene.2020.09.108. Panduan penempatan sensor H₂ di dalam enclosure.
-8. Molkov, V. (2012). *Fundamentals of Hydrogen Safety Engineering I & II*. bookboon.com. ISBN 978-87-403-0226-4 (Part I). Sifat bahaya H₂, kebocoran, dispersi, dan deflagrasi.
+Center for Chemical Process Safety. (2001). *Layer of protection analysis: Simplified process risk assessment*. American Institute of Chemical Engineers.
 
-**Standar dan literatur keselamatan proses**
-9. ISO/TR 15916:2015. *Basic considerations for the safety of hydrogen systems*. International Organization for Standardization. Sifat keselamatan hidrogen, termasuk LFL 4 %vol.
-10. NFPA 2 (2023 ed.). *Hydrogen Technologies Code*. National Fire Protection Association. Persyaratan pembangkitan, penyimpanan, perpipaan, dan penggunaan hidrogen.
-11. IEC 60079-29-2:2015. *Explosive atmospheres. Part 29-2: Gas detectors. Selection, installation, use and maintenance of detectors for flammable gases and oxygen*. International Electrotechnical Commission. Dasar pemilihan dan penempatan detektor gas.
-12. CCPS (2001). *Layer of Protection Analysis: Simplified Process Risk Assessment*. Center for Chemical Process Safety, AIChE. Kerangka penilaian safeguard (detektor, check valve) sebagai lapisan proteksi.
+Data internal H2 plant. (2026). *Riwayat work order 2021–2026 dan data teknis vendor H2 plant pendingin generator* [Dokumen internal tidak dipublikasikan].
 
-**Data**
-13. Data plant: riwayat work order 2021–2026 dan data teknis vendor H2 plant (internal, tidak dipublikasikan; nilai yang dipakai dirangkum di `data/parameter_input.csv`).
+Ehrhart, B. D., Hecht, E. S., & Devin, M. C. (2025). *Hydrogen Plus Other Alternative Fuels Risk Assessment Models (HyRAM+) version 6.0 technical reference manual* (Report No. SAND2025-04942). Sandia National Laboratories.
 
-**Dokumentasi pustaka Python**
-14. NumPy: https://numpy.org/doc/
-15. pandas: https://pandas.pydata.org/docs/
-16. Matplotlib: https://matplotlib.org/stable/
-17. SciPy: https://docs.scipy.org/doc/scipy/
+Ghatauray, T. S., Ingram, J. M., & Holborn, P. G. (2019). A comparison study into low leak rate buoyant gas dispersion in a small fuel cell enclosure using plain and louvre vent passive ventilation schemes. *International Journal of Hydrogen Energy, 44*(17), 8904–8913. https://doi.org/10.1016/j.ijhydene.2018.08.065
+
+Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., Virtanen, P., Cournapeau, D., Wieser, E., Taylor, J., Berg, S., Smith, N. J., Kern, R., Picus, M., Hoyer, S., van Kerkwijk, M. H., Brett, M., Haldane, A., del Río, J. F., Wiebe, M., Peterson, P., … Oliphant, T. E. (2020). Array programming with NumPy. *Nature, 585*(7825), 357–362. https://doi.org/10.1038/s41586-020-2649-2
+
+Houf, W., & Schefer, R. (2008). Analytical and experimental investigation of small-scale unintended releases of hydrogen. *International Journal of Hydrogen Energy, 33*(4), 1435–1444.
+
+Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering, 9*(3), 90–95. https://doi.org/10.1109/MCSE.2007.55
+
+International Electrotechnical Commission. (2015). *Explosive atmospheres – Part 29-2: Gas detectors – Selection, installation, use and maintenance of detectors for flammable gases and oxygen* (IEC 60079-29-2:2015).
+
+International Organization for Standardization. (2015). *Basic considerations for the safety of hydrogen systems* (ISO/TR 15916:2015).
+
+Linden, P. F., Lane-Serff, G. F., & Smeed, D. A. (1990). Emptying filling boxes: The fluid mechanics of natural ventilation. *Journal of Fluid Mechanics, 212*, 309–335. https://doi.org/10.1017/S0022112090001987
+
+McKinney, W. (2010). Data structures for statistical computing in Python. In S. van der Walt & J. Millman (Eds.), *Proceedings of the 9th Python in Science Conference* (pp. 56–61). https://doi.org/10.25080/Majora-92bf1922-00a
+
+Merilo, E. G., Groethe, M. A., Colton, J. D., & Chiba, S. (2011). Experimental study of hydrogen release accidents in a vehicle garage. *International Journal of Hydrogen Energy, 36*(3), 2436–2444.
+
+Molkov, V. (2012a). *Fundamentals of hydrogen safety engineering I*. bookboon.com.
+
+Molkov, V. (2012b). *Fundamentals of hydrogen safety engineering II*. bookboon.com.
+
+National Fire Protection Association. (2023). *NFPA 2: Hydrogen technologies code* (2023 ed.).
+
+Sandia National Laboratories. (2025). *HyRAM+: Hydrogen Plus Other Alternative Fuels Risk Assessment Models* (Version 6.1) [Computer software]. https://github.com/sandialabs/hyram. https://doi.org/10.11578/dc.20251106.9
+
+Tchouvelev, A. V., Buttner, W. J., Melideo, D., Baraldi, D., & Angers, B. (2020). Development of risk mitigation guidance for sensor placement inside mechanically ventilated enclosures – Phase 1. *International Journal of Hydrogen Energy*. https://doi.org/10.1016/j.ijhydene.2020.09.108
+
+Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., … SciPy 1.0 Contributors. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. *Nature Methods, 17*(3), 261–272. https://doi.org/10.1038/s41592-019-0686-2
 
 ## 11. Pernyataan penggunaan AI
 
