@@ -9,7 +9,7 @@
 | **Program** | Magister Teknik Kimia, Peminatan Manajemen Keselamatan Proses, Universitas Indonesia |
 | **Mata kuliah** | Analisis Data dalam Keselamatan Proses 2026 |
 | **Dosen** | Ir. Riezqa Andika, Ph.D. |
-| **Tugas** | Tugas UAS: Pemodelan |
+| **Tugas** | Tugas Pengganti UAS: Pemodelan Berbasis Python di Google Colab |
 | **Versi** | v3 (4 Desember 2026) |
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ekoenviroits/ADKP_eko/blob/main/H2_leak_dispersion_detector_placement.ipynb)

@@ -1,4 +1,4 @@
-# Tugas UAS: Pemodelan - daftar library untuk menjalankan notebook di luar Colab
+# Tugas Pengganti UAS: Pemodelan Berbasis Python di Google Colab - daftar library untuk menjalankan notebook di luar Colab
 hyram==6.1
 scipy<1.15
 numpy
