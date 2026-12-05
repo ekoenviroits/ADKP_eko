@@ -196,20 +196,28 @@ jupyter notebook H2_leak_dispersion_detector_placement.ipynb
 1. Ehrhart, B. D., Hecht, E. S., & Devin, M. C. (2025). *Hydrogen Plus Other Alternative Fuels Risk Assessment Models (HyRAM+) Version 6.0 Technical Reference Manual* (SAND2025-04942). Sandia National Laboratories.
 2. Sandia National Laboratories (2025). *HyRAM+ v6.1* [Computer software]. https://github.com/sandialabs/hyram. doi:10.11578/dc.20251106.9
 
+**Literatur ilmiah: jurnal dan buku**
+3. Houf, W., & Schefer, R. (2008). Analytical and experimental investigation of small-scale unintended releases of hydrogen. *International Journal of Hydrogen Energy*, 33(4), 1435–1444. Dasar model jet buoyant H₂ yang dipakai HyRAM+ (Skenario C).
+4. Linden, P. F., Lane-Serff, G. F., & Smeed, D. A. (1990). Emptying filling boxes: the fluid mechanics of natural ventilation. *Journal of Fluid Mechanics*, 212, 309–335. https://doi.org/10.1017/S0022112090001987. Dasar teori lapisan gas ringan dan ventilasi alami dengan bukaan atas–bawah (Skenario A, B1, B2).
+5. Merilo, E. G., Groethe, M. A., Colton, J. D., & Chiba, S. (2011). Experimental study of hydrogen release accidents in a vehicle garage. *International Journal of Hydrogen Energy*, 36(3), 2436–2444. Eksperimen kebocoran dan deflagrasi H₂ di ruang tertutup.
+6. Ghatauray, T. S., Ingram, J. M., & Holborn, P. G. (2019). A comparison study into low leak rate buoyant gas dispersion in a small fuel cell enclosure using plain and louvre vent passive ventilation schemes. *International Journal of Hydrogen Energy*, 44(17), 8904–8913. https://doi.org/10.1016/j.ijhydene.2018.08.065. Pengaruh desain bukaan ventilasi terhadap akumulasi H₂.
+7. Tchouvelev, A. V., Buttner, W. J., Melideo, D., Baraldi, D., & Angers, B. (2020). Development of risk mitigation guidance for sensor placement inside mechanically ventilated enclosures – Phase 1. *International Journal of Hydrogen Energy*. https://doi.org/10.1016/j.ijhydene.2020.09.108. Panduan penempatan sensor H₂ di dalam enclosure.
+8. Molkov, V. (2012). *Fundamentals of Hydrogen Safety Engineering I & II*. bookboon.com. ISBN 978-87-403-0226-4 (Part I). Sifat bahaya H₂, kebocoran, dispersi, dan deflagrasi.
+
 **Standar dan literatur keselamatan proses**
-3. ISO/TR 15916:2015. *Basic considerations for the safety of hydrogen systems*. International Organization for Standardization. Sifat keselamatan hidrogen, termasuk LFL 4 %vol.
-4. NFPA 2 (2023 ed.). *Hydrogen Technologies Code*. National Fire Protection Association. Persyaratan pembangkitan, penyimpanan, perpipaan, dan penggunaan hidrogen.
-5. IEC 60079-29-2:2015. *Explosive atmospheres. Part 29-2: Gas detectors. Selection, installation, use and maintenance of detectors for flammable gases and oxygen*. International Electrotechnical Commission. Dasar pemilihan dan penempatan detektor gas.
-6. CCPS (2001). *Layer of Protection Analysis: Simplified Process Risk Assessment*. Center for Chemical Process Safety, AIChE. Kerangka penilaian safeguard (detektor, check valve) sebagai lapisan proteksi.
+9. ISO/TR 15916:2015. *Basic considerations for the safety of hydrogen systems*. International Organization for Standardization. Sifat keselamatan hidrogen, termasuk LFL 4 %vol.
+10. NFPA 2 (2023 ed.). *Hydrogen Technologies Code*. National Fire Protection Association. Persyaratan pembangkitan, penyimpanan, perpipaan, dan penggunaan hidrogen.
+11. IEC 60079-29-2:2015. *Explosive atmospheres. Part 29-2: Gas detectors. Selection, installation, use and maintenance of detectors for flammable gases and oxygen*. International Electrotechnical Commission. Dasar pemilihan dan penempatan detektor gas.
+12. CCPS (2001). *Layer of Protection Analysis: Simplified Process Risk Assessment*. Center for Chemical Process Safety, AIChE. Kerangka penilaian safeguard (detektor, check valve) sebagai lapisan proteksi.
 
 **Data**
-7. Data plant: riwayat work order 2021–2026 dan data teknis vendor H2 plant (internal, tidak dipublikasikan; nilai yang dipakai dirangkum di `data/parameter_input.csv`).
+13. Data plant: riwayat work order 2021–2026 dan data teknis vendor H2 plant (internal, tidak dipublikasikan; nilai yang dipakai dirangkum di `data/parameter_input.csv`).
 
 **Dokumentasi pustaka Python**
-8. NumPy: https://numpy.org/doc/
-9. pandas: https://pandas.pydata.org/docs/
-10. Matplotlib: https://matplotlib.org/stable/
-11. SciPy: https://docs.scipy.org/doc/scipy/
+14. NumPy: https://numpy.org/doc/
+15. pandas: https://pandas.pydata.org/docs/
+16. Matplotlib: https://matplotlib.org/stable/
+17. SciPy: https://docs.scipy.org/doc/scipy/
 
 ## 11. Pernyataan penggunaan AI
 
