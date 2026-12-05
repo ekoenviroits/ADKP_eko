@@ -23,7 +23,7 @@ Repositori ini memodelkan kebocoran hidrogen di **H2 plant pendingin generator d
 **Temuan utama:**
 
 - **Di dalam gedung, detektor plafon mendeteksi 100 % kebocoran**, karena H₂ naik dan terkumpul di plafon.
-- **Check valve adalah safeguard kunci di sisi tekanan tinggi (165 bar).** Jika berfungsi, hanya **3 %** kebocoran yang membuat ruangan mudah terbakar. Jika gagal, angkanya naik menjadi **69 %**.
+- **Check valve adalah safeguard kunci di sisi tekanan tinggi (165 bar).** Jika berfungsi, hanya **2,5 %** kebocoran yang membuat ruangan mudah terbakar. Jika gagal, angkanya naik menjadi **69 %**.
 - **Excess flow valve (450 Nm³/jam) tidak menutup celah itu.** EFV baru menutup untuk lubang di atas ±1,2 mm, padahal lubang 0,25 mm sudah cukup berbahaya jika check valve gagal.
 - **Waktu dari alarm sampai ruangan mudah terbakar** bervariasi dari beberapa detik sampai beberapa menit, dan 15–26 % kasus kurang dari 1 menit. Alarm sebaiknya terhubung otomatis ke shutdown.
 - **Di luar gedung, detektor titik hanya menangkap 7–17 %** kebocoran jet bertekanan tinggi.
@@ -110,7 +110,7 @@ Hidrogen sangat mudah terbakar (LFL 4 %vol), sangat ringan sehingga naik dan men
 |---|---|---|---|---|
 | Kasus dasar, lubang 1 mm | Lapisan maks. 2,1 %vol; alarm 34 s; **tidak** mencapai LFL | Lapisan maks. 1,8 %vol; alarm 2 s; **tidak** mencapai LFL | Lapisan maks. 6,2 %vol; alarm 2 s; LFL 75 s | Laju 7,8 g/s; zona LFL 3,0 m |
 | Monte Carlo: terdeteksi | 100 % | 100 % | 100 % | 7 % (1 detektor terbaik), 17 % (6 detektor) |
-| Monte Carlo: ≥ LFL | 58 % kasus (lubang ≥ 1,4 mm) | **3 %** kasus (lubang ≥ 2,7 mm) | **69 %** kasus (lubang ≥ 0,25 mm) | Zona LFL median 2,1 m, P95 10,8 m |
+| Monte Carlo: ≥ LFL | 57,5 % kasus (lubang ≥ 1,4 mm) | **2,5 %** kasus (lubang ≥ 2,7 mm) | **69 %** kasus (lubang ≥ 0,25 mm) | Zona LFL median 2,1 m, P95 10,8 m |
 | Median waktu alarm → LFL | 114 s (26 % kasus < 60 s) | – | 223 s (15 % kasus < 60 s) | – |
 | Overpressure jika menyala (median) | 140 kPa | – | 258 kPa | – |
 
@@ -137,9 +137,11 @@ Hidrogen sangat mudah terbakar (LFL 4 %vol), sangat ringan sehingga naik dan men
 
 **Google Colab (disarankan)**
 1. Klik tombol *Open in Colab* di atas.
-2. Jalankan sel instalasi (`pip install "hyram==6.1" "scipy<1.15"`). Pesan merah `pip dependency resolver ... jax requires scipy>=1.15` aman diabaikan.
-3. Pilih *Runtime → Restart session*, lalu *Runtime → Run all*.
-4. Pastikan Bagian 2 menampilkan `SciPy : 1.14.x`. Waktu jalan total sekitar 10–15 menit, karena Monte Carlo model ruangan sekitar 1 s per sampel.
+2. Klik **Runtime → Run all**. Notebook berjalan dari atas ke bawah tanpa langkah manual, tanpa file lokal, dan tanpa unggahan data: semua masukan sudah ada di dalam notebook (Bagian 2). Waktu jalan sekitar 10–15 menit, karena Monte Carlo model ruangan sekitar 1 s per sampel.
+3. Pesan merah `pip dependency resolver ... jax requires scipy>=1.15` di sel instalasi **aman diabaikan**.
+4. Jika Colab sudah memuat SciPy versi baru sebelum instalasi, sel instalasi me-restart runtime secara otomatis dan menampilkan pesan. Setelah itu cukup klik **Run all** sekali lagi. Pastikan Bagian 2 menampilkan `SciPy : 1.14.x`.
+
+**Reproducible:** semua simulasi Monte Carlo memakai *random seed* tetap (`SEED = 42`), sehingga setiap Run all menghasilkan angka yang sama persis dengan yang tercantum di README ini.
 
 **Lokal**
 ```bash
@@ -149,13 +151,13 @@ jupyter notebook H2_leak_dispersion_detector_placement.ipynb
 
 > ⚠️ HyRAM+ 6.1 menghasilkan error `dopri5._solout() takes 3 positional arguments but 7 were given` dengan SciPy ≥ 1.15, sehingga versi SciPy harus < 1.15.
 
-**Mengganti data:** ubah tabel `PLANT` di Bagian 2 (tekanan, volume, ukuran ruangan, setelan alarm) serta distribusi Monte Carlo di masing-masing skenario.
+**Mengganti data:** ubah tabel `PLANT` di Bagian 2 (tekanan, volume, ukuran ruangan, setelan alarm) serta distribusi Monte Carlo di masing-masing skenario. Nilai yang sama juga tersedia sebagai contoh input di `data/parameter_input.csv`.
 
 ## 7. Panduan membaca kode
 
 | Bagian notebook | Isi | Fungsi utama |
 |---|---|---|
-| 1. Instalasi | Memasang HyRAM+ dan SciPy versi yang cocok | – |
+| 1. Instalasi | Memasang HyRAM+ dan SciPy versi yang cocok, dengan restart otomatis bila perlu | – |
 | 2. Impor & data plant | Tabel `PLANT` berisi semua masukan, ditandai [plant] atau [asumsi] | `h2()` membuat fluida H₂ pada tekanan tertentu |
 | Model dalam gedung | Simulasi kebocoran di Hydrogen Generation Room | `bocor_dalam()` menjalankan model *indoor release* dan menghitung waktu alarm dan waktu LFL; `plot_waktu()` dan `gambar_ruang()` menggambar hasilnya |
 | Skenario A | Drain buffer tank, 9,7 bar | `bocor_dalam()` |
@@ -172,6 +174,8 @@ jupyter notebook H2_leak_dispersion_detector_placement.ipynb
 ```
 ├── H2_leak_dispersion_detector_placement.ipynb   # notebook utama (sudah berisi output)
 ├── requirements.txt                              # daftar library untuk menjalankan di luar Colab
+├── data/
+│   └── parameter_input.csv                       # contoh input: parameter plant & asumsi (sama dengan tabel PLANT)
 ├── figures/                                      # grafik hasil untuk README
 └── README.md
 ```
@@ -188,9 +192,24 @@ jupyter notebook H2_leak_dispersion_detector_placement.ipynb
 
 ## 10. Referensi
 
+**Model dan repositori rujukan**
 1. Ehrhart, B. D., Hecht, E. S., & Devin, M. C. (2025). *Hydrogen Plus Other Alternative Fuels Risk Assessment Models (HyRAM+) Version 6.0 Technical Reference Manual* (SAND2025-04942). Sandia National Laboratories.
 2. Sandia National Laboratories (2025). *HyRAM+ v6.1* [Computer software]. https://github.com/sandialabs/hyram. doi:10.11578/dc.20251106.9
-3. Data plant: riwayat work order dan data teknis vendor H2 plant (internal, tidak dipublikasikan).
+
+**Standar dan literatur keselamatan proses**
+3. ISO/TR 15916:2015. *Basic considerations for the safety of hydrogen systems*. International Organization for Standardization. Sifat keselamatan hidrogen, termasuk LFL 4 %vol.
+4. NFPA 2 (2023 ed.). *Hydrogen Technologies Code*. National Fire Protection Association. Persyaratan pembangkitan, penyimpanan, perpipaan, dan penggunaan hidrogen.
+5. IEC 60079-29-2:2015. *Explosive atmospheres. Part 29-2: Gas detectors. Selection, installation, use and maintenance of detectors for flammable gases and oxygen*. International Electrotechnical Commission. Dasar pemilihan dan penempatan detektor gas.
+6. CCPS (2001). *Layer of Protection Analysis: Simplified Process Risk Assessment*. Center for Chemical Process Safety, AIChE. Kerangka penilaian safeguard (detektor, check valve) sebagai lapisan proteksi.
+
+**Data**
+7. Data plant: riwayat work order 2021–2026 dan data teknis vendor H2 plant (internal, tidak dipublikasikan; nilai yang dipakai dirangkum di `data/parameter_input.csv`).
+
+**Dokumentasi pustaka Python**
+8. NumPy: https://numpy.org/doc/
+9. pandas: https://pandas.pydata.org/docs/
+10. Matplotlib: https://matplotlib.org/stable/
+11. SciPy: https://docs.scipy.org/doc/scipy/
 
 ## 11. Pernyataan penggunaan AI
 

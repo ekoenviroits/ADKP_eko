@@ -1,0 +1,16 @@
+parameter,nilai,satuan,sumber,keterangan
+P_buffer,9.7,bar,plant,tekanan setelah dryer; regulator 9-11 bar; relief 13 bar
+V_buffer,0.91,m3,plant,buffer tank 240 galon
+d_drain,20.9,mm,plant,drain bawah buffer tank 3/4 inci (ID pipa sch.40)
+P_discharge,165.0,bar,plant,kompresor berhenti +-165 bar; trip 172 bar; relief 175 bar
+d_tubing,4.57,mm,plant,tubing 1/4 inci x 0.035 inci SS316
+ruang_panjang,6.25,m,plant,lebar bangunan GHP
+ruang_lebar,5.6,m,plant,kedalaman Hydrogen Generation Room (layout)
+ruang_tinggi,3.5,m,plant*,tidak tercantum; syarat vendor >= panel 1.85 m + 1.52 m = 3.37 m
+alarm_LEL,25.0,%LEL,plant,setelan alarm standar detektor gas
+detektor_dari_plafon,0.305,m,plant,sensor menghadap ke bawah 12 inci di bawah plafon
+h_manifold,1.5,m,plant,tinggi charging manifold di storage area (+-1.48 m)
+EFV,450.0,Nm3/h,plant,excess flow valve di gas control panel
+V_tubing_HP,0.005,m3,asumsi,isi tubing & kepala kompresor sisi tekanan tinggi (+-5 L)
+V_cradle,1.25,m3,asumsi,1 cradle = 25 tabung [plant] x +-50 L [asumsi]
+T,30.0,C,asumsi,suhu gas & udara (iklim tropis)
